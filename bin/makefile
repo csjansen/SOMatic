@@ -1,12 +1,5 @@
+# Kept so that "cd bin && make" still works. The real one is a folder up.
+all clean test:
+	$(MAKE) -C .. $@
 
-FILES = cluster cutree diffmap genes GO map partition regionCounts score trainQuick trainThread units metasomgene metasomThread LinkUnits LinkMeta LinkAnalyze 
-
-build:
-	for dir in $(FILES); do \
-		$(MAKE) -C $$dir; \
-	done
-clean:
-	for dir in $(FILES); do \
-                $(MAKE) -C $$dir clean; \
-        done
-
+.PHONY: all clean test

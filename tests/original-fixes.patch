@@ -1,0 +1,74 @@
+--- a/bin/LinkUnits/main.cpp
++++ b/bin/LinkUnits/main.cpp
+@@ -307,8 +307,7 @@
+ 			if(TSS.pos < SearchRange) start = 0;
+ 			else start = TSS.pos - SearchRange;
+ 			int nextdist = SearchRange;
+-			if(TSS.pos < SearchRange) stop = 0;
+-            else stop = TSS.pos + SearchRange;
++			stop = TSS.pos + SearchRange;
+ 			//cout<<start<<'\t'<<stop;
+ 			for(map<string, TSSsite>::iterator looper = TSSsites->begin(); looper != TSSsites->end(); looper++) {
+ 				TSSsite tester = looper->second;
+--- a/bin/cluster/main.cpp
++++ b/bin/cluster/main.cpp
+@@ -127,7 +127,7 @@
+ 		cout<<"Normalizing"<<endl;
+ 		for(int i = 0; i < inputMap.size(); i++) {
+ 			for(int j = 0; j < inputMap[i].size(); j++) {
+-				double total;
++				double total=0;
+ 				for(int k = 0; k < inputMap[i][j].size(); k++) {
+ 					total+=inputMap[i][j][k];
+ 				}
+--- a/bin/genes/main.cpp
++++ b/bin/genes/main.cpp
+@@ -158,8 +158,7 @@
+             if(TSS.pos < 50000) start = 0;
+             else start = TSS.pos - 50000;
+             int nextdist = 50000;
+-            if(TSS.pos < 50000) stop = 0;
+-            else stop = TSS.pos + 50000;
++            stop = TSS.pos + 50000;
+ 
+             for(map<string, TSSsite>::iterator looper = TSSsites->begin(); looper != TSSsites->end(); looper++) {
+                 TSSsite tester = looper->second;
+--- a/bin/metasomThread/main.cpp
++++ b/bin/metasomThread/main.cpp
+@@ -310,6 +310,7 @@
+         }
+     }
+ 	//cout<<"Distance calculated. "<<trial<<endl;
++    points.clear(); points2.clear(); points3.clear();
+     for(int k = 0; k < K; k++) {
+     	vector<vector<float> > temp;
+         vector<vector<float> > temp2;
+@@ -598,7 +599,7 @@
+         return 0;
+     }
+ 
+-    srand ( unsigned ( std::time(0) ) );
++    srand(getenv("SOMATIC_SEED") ? atoi(getenv("SOMATIC_SEED")) : unsigned(std::time(0)));
+     int row1=20;
+     int col1=30;
+ 	int kmeans1 = 20;
+--- a/bin/score/main.cpp
++++ b/bin/score/main.cpp
+@@ -145,7 +145,7 @@
+                                 if(smallest == -999 || magSquared < smallest) {
+                                         winUnit[0] = row;
+                                         winUnit[1] = col;
+-                                        winUnit[4] = magSquared;
++                                        winUnit[2] = magSquared;
+                                         smallest = magSquared;
+                                 }
+                         }
+@@ -252,7 +252,7 @@
+                 else input--;
+             }
+ 		if(Log2==true)
+-			input=log(input)/log(2);
++			input=log2(input+1);
+             temp.push_back(input);
+         }
+         dataMap[fields[0]]=temp;
