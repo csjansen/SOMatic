@@ -14,6 +14,7 @@ new=$root/bin
 
 if [ ! -e "$old/ready" ]; then
   rm -rf "$old" && mkdir -p "$old"
+  git cat-file -e $original_commit 2> /dev/null || { echo "make test needs a git clone of SOMatic with its full history"; exit 1; }
   git archive $original_commit bin | tar -x -C "$old" || exit 1
   patch -s -d "$old" -p1 < tests/original-fixes.patch || exit 1
   for source in "$old"/bin/*/main.cpp; do
