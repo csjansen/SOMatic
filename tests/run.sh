@@ -19,6 +19,9 @@ if [ ! -e "$old/ready" ]; then
   patch -s -d "$old" -p1 < tests/original-fixes.patch || exit 1
   for source in "$old"/bin/*/main.cpp; do
     program=$(sed -n 's/^OUT_EXE = //p' "$(dirname "$source")/makefile")
+    # Some compiled Linux programs are in the history. Elsewhere they would be
+    # run instead of what is built here.
+    rm -f "$(dirname "$source")/$program"
     echo "g++ -O3 -w -fpermissive -std=c++11 -pthread $source -o $(dirname "$source")/$program"
   done | xargs -P "$(getconf _NPROCESSORS_ONLN)" -I{} sh -c '{}' || exit 1
   touch "$old/ready"
