@@ -10,8 +10,11 @@ then
   echo "-Metaclusters <Number of metaclusters you would like to start with> "
   echo "-MetaclustersEnd <Number of metaclusters you would like to end with> "
   echo "-Trials <Number of trials you'd like to run.>"
-  echo "-Sparse"
-  echo "-Dimensionality <Dimensionality>"
+  echo "Options:"
+  echo "-Dimensionality <Number from getDimensionality.sh>"
+  echo "-DistanceMetric <[Euclid],Pearson,Cosine>"
+  echo "-Seed <Number that makes a run repeatable>"
+  echo "-KMeansRounds <Rounds of k-means per trial, or 0 to go on until nothing changes. default 1>"
   exit          # Exit and explain usage.
                             # Usage: scriptname -options
                             # Note: dash (-) necessary
@@ -28,16 +31,15 @@ do
     -MetaclustersEnd) MetaclustersEnd=$2;;
     -Trials) Trials=$2;;
 	-Dimensionality) Dimensionality=$2;;
-    -DistanceMetric) Options="$Options -DistanceMetric $2";;
+    -DistanceMetric|-Seed|-KMeansRounds) Options="$Options $1 $2";;
   esac
 
   shift
 done
 
-echo "../bin/metasomThread/metasom -Rows $Rows -Cols $Cols -SOMFile ../$SOMName.som -Metaclusters $Metaclusters -MetaclustersEnd $MetaclustersEnd -Trials $Trials -Outfile ../$SOMName/data/MetaClusters -genePrefix ../$SOMName/data/som/units/unit -Dimensionality $Dimensionality $Options"
-../bin/metasomThread/metasom -Rows $Rows -Cols $Cols -SOMFile ../$SOMName.som -Metaclusters $Metaclusters -MetaclustersEnd $MetaclustersEnd -Trials $Trials -Outfile ../$SOMName/data/MetaClusters -genePrefix ../$SOMName/data/som/units/unit -Dimensionality $Dimensionality $Options
+echo "../bin/metasomThread/metasom -Rows $Rows -Cols $Cols -SOMFile ../$SOMName.som -Metaclusters $Metaclusters -MetaclustersEnd $MetaclustersEnd -Trials $Trials -Outfile ../$SOMName/data/MetaClusters -Dimensionality $Dimensionality $Options"
+../bin/metasomThread/metasom -Rows $Rows -Cols $Cols -SOMFile ../$SOMName.som -Metaclusters $Metaclusters -MetaclustersEnd $MetaclustersEnd -Trials $Trials -Outfile ../$SOMName/data/MetaClusters -Dimensionality $Dimensionality $Options
 
-#../bin/metasomgene/metasomgene -UnitPrefix ../$SOMName/data/som/units/unit -MetaclusterFile ../$SOMName/data/MetaClusters -OutPrefix ../$SOMName/data/ -Rows $Rows -Cols $Cols -Metaclusters $Metaclusters
 Meta=`head -n 1 ../$SOMName/data/MetaClusters | sed "s/.*: \(.*\)/\1/g"`
 sed -i -e "s/var MetaOn = 0/var MetaOn = 1/g" ../$SOMName/options.js
 sed -i -e "s/var MetaClusterNumber = .*/var MetaClusterNumber = $Meta/g" ../$SOMName/options.js

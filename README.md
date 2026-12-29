@@ -5,17 +5,31 @@ Clone github folder
 
 `git clone http://github.com/csjansen/SOMatic`
 
-Enter SOMatic bin folder
+Enter the SOMatic folder
 
-`cd SOMatic/bin`
+`cd SOMatic`
 
 Compile SOMatic
 
-`make`
+`make -j4`
 
-If this doesn't work, be sure your g++ version is >4.7.3 (requires c++11 support)
+If this doesn't work, be sure your g++ version is 9 or higher (requires C++17 support)
 
-`gcc -version`
+`g++ --version`
+
+To check that everything gives the same results as the version from before December 2026:
+
+`make test`
+
+See [CHANGES.md](CHANGES.md) for what changed in that version.
+
+## Training on a GPU
+
+Add `-GPU` to buildSite.sh, or `-Device gpu` to trainsom. This uses OpenCL, which comes with the drivers for NVIDIA, AMD and Intel cards and with macOS. SOMatic looks for it when it runs, so you don't need anything extra to compile, and without a GPU everything else works as usual.
+
+All trials train side by side, so a GPU helps most with many trials and large maps. A small map with one trial can be faster on the processor.
+
+`../bin/trainThread/trainsom -ListDevices` shows what your computer has. By default the GPU calculates in double precision, like the processor, and is meant to give the same map. For cards without double precision, such as Apple's, add `-Precision float` to trainsom.
 
 ## Tutorial: Using example data
 
@@ -57,7 +71,7 @@ This sample list file should be edited to give proper titles to all of your SOM 
 
 ### Decide which buildsite script to use
 
-There are 2 buildSite scripts.  If you have a machine capable of making use of multithreading, such as having multiple cores, you should use buildSiteMT.sh, otherwise use buildSite.sh.  They make use of the same options.
+Use buildSite.sh.  It uses all of your processor's threads; add -Threads to use fewer.  buildSiteMT.sh does the same and is there for older scripts.
 
 
 ### Run buildSite.sh
@@ -73,7 +87,10 @@ Required Options:
 -Trials <Number of trials you'd like to run.  The best SOM will be chosen (recommend 100, but fewer is fine for initial analysis)>
 Options:
 -Log2 <Log2 correct data>
--DistanceMetic <Distance metric to run the SOM on, [Euclid],Pearson,Cosine >
+-DistanceMetric <Distance metric to run the SOM on, [Euclid],Pearson,Cosine >
+-Seed <Number that makes a run repeatable>
+-Threads <Number of processor threads.  Uses all by default>
+-GPU <Train on the GPU>
 ```
 From base SOMatic folder:
 
@@ -140,7 +157,7 @@ tax_id: Species ID.  Must match the ID in the Gene2GO file
 
 GeneID: Gene ID.  Must match the IDs in the Gene2GO file
 
-Symbol: Gene Name.  Must match the gene names in the GTF file.
+dbXrefs: Must hold the gene's Ensembl ID (Ensembl:...).  This is what the genes on your SOM are matched with.
 
 #### Process
 ```
@@ -194,10 +211,10 @@ From base SOMatic folder:
 ```
 Usage: ./regionCounts.sh [options] -RawDataFile <raw sam file list location> -Partitions <partition file> -Output <output file location>
        Options: <default>"
-	-LogScale: Log2(x+1) scale RPKM
+	-Log2: Log2(x+1) scale RPKM
 ```
 
-`./regionCounts.sh -RawDataFile samFiles -Partitions partition.lish -Output DNAMatrix -LogScale`
+`./regionCounts.sh -RawDataFile samFiles -Partitions partition.list -Output DNAMatrix -Log2`
 
 This program makes a number of temporary files in case it crashes to restart where it left off.  You can remove them after this program finishes.
 
@@ -304,7 +321,7 @@ tax_id: Species ID.  Must match the ID in the Gene2GO file
 
 GeneID: Gene ID.  Must match the IDs in the Gene2GO file
 
-Symbol: Gene Name.  Must match the gene names in the GTF file.
+dbXrefs: Must hold the gene's Ensembl ID (Ensembl:...).  This is what the genes on your SOM are matched with.
 
 #### Process
 ```
@@ -348,7 +365,7 @@ From base SOMatic folder
 ### Metacluster
 
 `./metaClusterSOM.sh -SOMName RNAdata -Rows 20 -Cols 30 -Metaclusters 5 -MetaclustersEnd 50 -Trials 10 -Dimensionality <The number from above>`
-This step is multithreaded, so if you have the option to provide multiple cores to this program, it can use up to the number of Trials you specified.
+This step is multithreaded, so if you have the option to provide multiple cores to this program, it will use them all.  Add -Seed to make a run repeatable.
 
 ### Generate Metacluster reports and build cluster heatmaps for website
 
@@ -366,7 +383,7 @@ Also, Rscript must be a runable application.
 
 ### Process
 
-`./generateMetaclusterReports.sh -SOMName RNAdata -Rows 40 -Cols 60 -Matrix trainingMatrix -ShowSegments 0 -OutputPrefix ../RNAdata-`
+`./generateMetaclusterReports.sh -SOMName RNAdata -Rows 40 -Cols 60 -TrainingMatrix trainingMatrix -ShowSegments 0 -OutputPrefix ../RNAdata-`
 
 Creates a number of pdf files with the following output names "RNAdata-#.pdf", where # is the metacluster.  It also sets up files in the website to draw metacluster clustering heatmaps.  You need to re-copy your website to the webserver to access them.
 
@@ -406,7 +423,7 @@ sample1	1	0
 sample2	0	1
 
 With this file made, the following can be run:
-`./SOMMeta.sh -SOMName RNAData -TraitFile traits -Output ../RNAdata-Traits.pdf
+`./SOMTraits.sh -SOMName RNAdata -TraitFile traits -Output ../RNAdata-Traits.pdf
 
 This creates a PDF graph with significantly enriched or de-enriched metaclusters for the traits you specified.  These metaclusters could be analyzed further.
 
@@ -422,4 +439,4 @@ Two SOMs need to have been trained: 1 from RNA data (RNAdata) and 1 from DNA dat
 
 ### Perform link
 
-./Link.sh -SOMName1 DNAdata -Row1 40 -Col1 60 -SOMName2 RNAData -Rows2 40 -Col2 60 -OutputFolder SOMLinkage -GTFFile mm10.gtf 
+./Link.sh -SOMName1 DNAdata -Row1 40 -Col1 60 -SOMName2 RNAdata -Row2 40 -Col2 60 -Output SOMLinkage -GTFFile mm10.gtf 
