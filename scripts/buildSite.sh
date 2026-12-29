@@ -21,6 +21,7 @@ Options:
 -Seed <Number that makes a run repeatable>
 -Threads <Number of processor threads. default all>
 -GPU <Train on the GPU>
+-Precision <double or float, on the GPU. default double. Apple GPUs need float>
 USAGE
   exit "$1"
 }
@@ -37,7 +38,7 @@ while [ $# -gt 0 ]; do
     -Cols) Cols=$2; shift;;
     -SampleList) SampleList=$2; shift;;
     -Trials) Trials=$2; shift;;
-    -Epochs|-Timesteps|-LearningRate|-Seed) Train+=("$1" "$2"); shift;;
+    -Epochs|-Timesteps|-LearningRate|-Seed|-Precision) Train+=("$1" "$2"); shift;;
     -DistanceMetric|-Threads) Both+=("$1" "$2"); shift;;
     -Log2) Both+=(-Log2);;
     -Sparse) Both+=(-DistanceMetric Cosine);;  # its name until 2024
