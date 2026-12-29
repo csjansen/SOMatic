@@ -256,6 +256,7 @@ private:
                     const double gap = unit(i)[p] - mean;
                     squares = float(squares + gap * gap);
                 }
+                if (!cluster.empty()) squares /= float(cluster.size());  // now the variance
                 sum = float(sum + std::log(squares + mapVariance[p]) / 2.0);
             }
             likelihood += -1 * int(cluster.size()) * sum;

@@ -43,7 +43,15 @@
      for(int k = 0; k < K; k++) {
      	vector<vector<float> > temp;
          vector<vector<float> > temp2;
-@@ -598,7 +599,7 @@
+@@ -520,6 +521,7 @@
+ 			for(int n = 0; n < points[k].size(); n++) {
+                 		Vc[p][k]+=pow(points[k][n][p]-Mids[p],2);
+             		}
++			if(points[k].size()>0) Vc[p][k]/=(float)points[k].size();
+         	}
+ 		delete [] Mids;
+     	}
+@@ -598,7 +600,7 @@
          return 0;
      }
  
