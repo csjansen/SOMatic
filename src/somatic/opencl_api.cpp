@@ -42,7 +42,7 @@ struct Library {
 
 private:
     static void* open() {
-        for (const char* name : {"libOpenCL.so.1", "libOpenCL.so", "/System/Library/Frameworks/OpenCL.framework/OpenCL"})
+        for (const char* name : {"libOpenCL.so.1", "libOpenCL.so", "OpenCL.dll", "/System/Library/Frameworks/OpenCL.framework/OpenCL"})
             if (void* handle = dlopen(name, RTLD_NOW | RTLD_LOCAL)) return handle;
         throw Error("No OpenCL library found. Install your graphics driver, or leave out -Device gpu to train on the processor");
     }
