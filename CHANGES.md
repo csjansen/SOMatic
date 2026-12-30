@@ -14,6 +14,8 @@ repository's history and compares every program with it, byte for byte.
 - `-Seed` gives the same result every time, with any number of trials and
   threads. Before, trials shared one random number generator and one shuffled
   list, so runs with more than one trial could not be repeated.
+- `buildSite.sh -Precision float`, which Apple's graphics cards need.
+- OpenCL is found on Windows too.
 - `metasom -Seed` and `metasom -KMeansRounds`.
 - `-Threads` on the programs that use several. The trainer used to start one
   thread per trial, however many there were.
@@ -42,10 +44,30 @@ each row with every unit, one unit at a time. The trainer now compares many
 units at once, and stops early on groups of units that cannot win. The other
 steps went through all pairs over and over; they now keep an index.
 
-**The GPU code has not run on a real GPU.** It was tested with pocl, which runs
-OpenCL on the processor. There it gave the same maps as the processor code, byte
-for byte in double precision. Its speed on a graphics card is unknown.
-Everything was tested on Linux, with g++ 13 and clang 18, and not on a Mac.
+How much faster the trainer is depends on the compiler and the computer. On a
+Ryzen 9 9900X, with g++ 16 and `pow(x,2)` replaced by `x*x` in the old trainer,
+one trial was only 1.1 to 1.2 times faster than before.
+
+### On a graphics card
+
+GeForce RTX 5080 and Ryzen 9 9900X (12 cores), Windows 11 with MSYS2, 40 x 60
+map, 10 epochs, seconds, mean of 3 runs. The data are from Jansen et al. 2019
+(GEO GSE89285).
+
+| Data | Processor | GPU, double | GPU, float |
+| --- | ---: | ---: | ---: |
+| RNA, 11,702 x 124, 1 trial | 7.6 | 4.0 | 3.0 |
+| RNA, 20 trials | 13.2 | 7.2 | 3.3 |
+| ATAC, 20,103 x 227, 1 trial | 23.3 | 10.2 | 6.7 |
+| ATAC, 20 trials | 60.1 | 29.6 | 8.4 |
+
+- **Double** gave the same maps as the processor, byte for byte.
+- **Float** gave other maps, equally good, when there were 20 trials. Rounding
+  makes a trial drift apart from its twin, as a tiny change of the input does.
+  Use double if a map must be the same on every computer.
+
+It was also tested with pocl on Linux, with g++ 13 and clang 18. AMD, Intel and
+Apple graphics cards were not tested.
 
 ## Fixed, and results change
 
@@ -61,6 +83,7 @@ Everything was tested on Linux, with g++ 13 and clang 18, and not on a Mac.
 | Pearson with a flat profile | Gave "not a number", which could send every row to unit 0,0. A flat profile now counts as least similar. |
 | `getgenes`, `LinkUnits` with TwoClosest | A gene near the start of a chromosome (50 kb, or 1 Mb when linking) got a region that ended at 0. |
 | `regionCounts` | A run that resumed from its `temp_` files used a different total number of reads, and so other RPKMs. Two files with the same name in different folders shared one count. |
+| `metasom` | The AIC used each cluster's sum of squares instead of its variance since October 2020. The number of metaclusters then came out at or near the top of the range you gave: 50 of 20 to 50 on the RNA data above, where it is 20 to 24 now. **If you let `metasom` choose the number since then, run it again.** |
 | `metasom` | If two clusters picked the same first unit, leftovers of the first attempt stayed in the second. Rare: it never came up in the comparisons. |
 | Repeated names | When two rows had the same name, `scoresom` used the last row's values for both. |
 
@@ -71,8 +94,6 @@ These work, but may not be what you meant. Changing them changes results.
 - `metasom` does a single round of k-means. The loop looks as if it should go
   on until nothing changes, but it stops after the first round.
   `-KMeansRounds 0` does go on.
-- `metasom`'s AIC uses each cluster's sum of squares where the usual formula has
-  its variance.
 - `LinkUnits` had a filter for links without support from a neighbouring unit,
   but it tested the link itself and so let everything through. It is gone, with
   the same result.

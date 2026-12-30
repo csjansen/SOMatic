@@ -29,7 +29,7 @@ Add `-GPU` to buildSite.sh, or `-Device gpu` to trainsom. This uses OpenCL, whic
 
 All trials train side by side, so a GPU helps most with many trials and large maps. A small map with one trial can be faster on the processor.
 
-`../bin/trainThread/trainsom -ListDevices` shows what your computer has. By default the GPU calculates in double precision, like the processor, and is meant to give the same map. For cards without double precision, such as Apple's, add `-Precision float` to trainsom.
+`../bin/trainThread/trainsom -ListDevices` shows what your computer has. By default the GPU calculates in double precision, like the processor, and is meant to give the same map. For cards without double precision, such as Apple's, add `-Precision float` to buildSite.sh or trainsom. It is also faster, but the map then differs from the one in double precision.
 
 ## Tutorial: Using example data
 
@@ -91,6 +91,7 @@ Options:
 -Seed <Number that makes a run repeatable>
 -Threads <Number of processor threads.  Uses all by default>
 -GPU <Train on the GPU>
+-Precision <double or float, on the GPU. default double. Apple GPUs need float>
 ```
 From base SOMatic folder:
 
